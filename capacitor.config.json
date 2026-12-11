@@ -4,16 +4,16 @@
   },
   "appId": "com.buckthem.town",
   "appName": "Town",
-  "backgroundColor": "#faf7f2",
+  "backgroundColor": "#ffffff",
   "ios": {
     "contentInset": "always",
     "preferredContentMode": "mobile",
-    "backgroundColor": "#faf7f2"
+    "backgroundColor": "#ffffff"
   },
   "server": {
     "androidScheme": "https",
     "cleartext": false,
-    "url": "https://imintown.app/town/app"
+    "url": "https://imintown.app/"
   },
   "webDir": "www"
 }
