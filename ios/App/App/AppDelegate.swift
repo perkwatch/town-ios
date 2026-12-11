@@ -40,6 +40,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }
     }
 
+    // Native push (A1): hand APNs registration results to Capacitor's
+    // push plugin, which fires the 'registration' event the Town web
+    // layer listens for to save the device token on Town's server.
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+    }
+
     func applicationWillTerminate(_ application: UIApplication) {
         // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
     }
