@@ -25,7 +25,7 @@ enum TownPresenceScore {
 /// here is a safe no-op (background refresh still registers/schedules).
 enum TownPresence {
 
-    static let backgroundTaskIdentifier = "com.buckthem.town.presence-refresh"
+    static let backgroundTaskIdentifier = "imintown.app.presence-refresh"
 
     // MARK: Entry points (called from AppDelegate)
 
