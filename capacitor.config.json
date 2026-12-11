@@ -2,7 +2,7 @@
   "android": {
     "allowMixedContent": false
   },
-  "appId": "com.buckthem.town",
+  "appId": "imintown.app",
   "appName": "Town",
   "backgroundColor": "#ffffff",
   "ios": {
