@@ -356,7 +356,7 @@
 				MARKETING_VERSION = 1.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
-				PRODUCT_BUNDLE_IDENTIFIER = com.buckthem.town;
+				PRODUCT_BUNDLE_IDENTIFIER = imintown.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_VERSION = 5.0;
@@ -377,7 +377,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
-				PRODUCT_BUNDLE_IDENTIFIER = com.buckthem.town;
+				PRODUCT_BUNDLE_IDENTIFIER = imintown.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
 				SWIFT_VERSION = 5.0;
