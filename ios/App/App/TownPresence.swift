@@ -41,7 +41,7 @@ enum TownPresence {
         syncNow()
     }
 
-    /// Kicks off an asynchronous Square sync (no-op pre-iOS 16.2).
+    /// Kicks off an asynchronous presence sync (no-op pre-iOS 16.2).
     static func syncNow() {
         if #available(iOS 16.2, *) {
             TownPresenceWorker.shared.sync()
@@ -116,7 +116,7 @@ final class TownPresenceWorker {
     private static let lastDetailKey = "town-presence-last-detail"
     private static let lastFreshCountKey = "town-presence-last-fresh-count"
 
-    private static let feedURL = URL(string: "https://imintown.app/town/actions")!
+    private static let feedURL = URL(string: "https://imintown.app/")!
     private static let staleInterval: TimeInterval = 1800
     private static let maxActivityAge: TimeInterval = 7 * 60 * 60
 
@@ -206,35 +206,20 @@ final class TownPresenceWorker {
         }
     }
 
-    // MARK: Feed
+    // MARK: Presence check
 
-    private struct FeedResponse: Decodable {
-        struct DataPayload: Decodable {
-            struct Post: Decodable {
-                var body: String?
-                var createdAt: String?
-            }
-            var posts: [Post]?
-        }
-        var data: DataPayload?
-    }
-
-    /// Fetches the Square feed and reduces it to a content state.
-    /// Returns nil on ANY failure (network, HTTP, decode) so the caller can
+    /// The current Town has no public feed (by its own law), so the
+    /// presence content is a standing line, refreshed only when Town
+    /// itself answers. Returns nil on ANY failure so the caller can
     /// fall back to refreshing staleness instead of inventing content.
     private func fetchState() async -> TownPresenceAttributes.ContentState? {
         var request = URLRequest(url: Self.feedURL)
-        request.httpMethod = "POST"
+        request.httpMethod = "GET"
         request.timeoutInterval = 15
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try? JSONSerialization.data(
-            withJSONObject: ["action": "getSquareFeed", "args": ["limit": 30]]
-        )
 
-        let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await URLSession.shared.data(for: request)
+            (_, response) = try await URLSession.shared.data(for: request)
         } catch {
             return nil
         }
@@ -242,56 +227,11 @@ final class TownPresenceWorker {
             return nil
         }
 
-        guard let decoded = try? JSONDecoder().decode(FeedResponse.self, from: data),
-              let posts = decoded.data?.posts else {
-            return nil
-        }
-
-        let now = Date()
-        var freshCount = 0
-        for post in posts {
-            if let created = parseDate(post.createdAt),
-               now.timeIntervalSince(created) <= 3600 {
-                freshCount += 1
-            }
-        }
-
-        let headline = freshCount > 0 ? "New on the Square" : "The Square"
-
-        var detail = "The Square is open"
-        if let newestBody = posts.first?.body {
-            let collapsed = newestBody
-                .components(separatedBy: .whitespacesAndNewlines)
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
-            if !collapsed.isEmpty {
-                detail = truncate(collapsed, to: 60)
-            }
-        }
-
         return TownPresenceAttributes.ContentState(
-            headline: headline,
-            detail: detail,
-            freshCount: freshCount
+            headline: "Town",
+            detail: "imintown.app",
+            freshCount: 0
         )
-    }
-
-    private func parseDate(_ raw: String?) -> Date? {
-        guard let raw = raw else { return nil }
-        let fractional = ISO8601DateFormatter()
-        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = fractional.date(from: raw) {
-            return date
-        }
-        let plain = ISO8601DateFormatter()
-        plain.formatOptions = [.withInternetDateTime]
-        return plain.date(from: raw)
-    }
-
-    private func truncate(_ text: String, to limit: Int) -> String {
-        guard text.count > limit else { return text }
-        let end = text.index(text.startIndex, offsetBy: limit)
-        return String(text[..<end]) + "…"
     }
 
     // MARK: Persistence (start time + last known state)
